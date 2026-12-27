@@ -1,0 +1,72 @@
+# Full case: years 4 and 5, all three specialties
+# Real: course names (from faculty pages, must be checked against this term's timetable)
+# Assumed: year placement, teachers, rooms, availability, 2-hour sessions, 2 lab groups
+
+ROOM | H1 | HALL | Hall 1 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | H2 | HALL | Hall 2 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | H3 | HALL | Hall 3 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | L1 | LAB | Lab 1 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | L2 | LAB | Lab 2 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | L3 | LAB | Lab 3 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+ROOM | L4 | LAB | Lab 4 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+
+TEACHER | D1 | Dr. 1 | MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30
+TEACHER | D2 | Dr. 2 | TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+TEACHER | D3 | Dr. 3 | WED 8:30-17:30; THU 8:30-17:30; SUN 8:30-17:30
+TEACHER | D4 | Dr. 4 | THU 8:30-17:30; SUN 8:30-17:30; MON 8:30-17:30
+TEACHER | D5 | Dr. 5 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30
+TEACHER | D6 | Dr. 6 | MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30
+TEACHER | D7 | Dr. 7 | TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+TEACHER | D8 | Dr. 8 | WED 8:30-17:30; THU 8:30-17:30; SUN 8:30-17:30
+TEACHER | D9 | Dr. 9 | THU 8:30-17:30; SUN 8:30-17:30; MON 8:30-17:30
+TEACHER | D10 | Dr. 10 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-17:30
+TEACHER | D11 | Dr. 11 | MON 8:30-17:30; TUE 8:30-17:30; WED 8:30-17:30
+TEACHER | D12 | Dr. 12 | TUE 8:30-17:30; WED 8:30-17:30; THU 8:30-17:30
+TEACHER | E1 | Eng. 1 | MON 8:30-17:30; WED 8:30-17:30; SUN 8:30-17:30
+TEACHER | E2 | Eng. 2 | TUE 8:30-17:30; THU 8:30-17:30; MON 8:30-17:30
+TEACHER | E3 | Eng. 3 | WED 8:30-17:30; SUN 8:30-17:30; TUE 8:30-17:30
+TEACHER | E4 | Eng. 4 | THU 8:30-17:30; MON 8:30-17:30; WED 8:30-17:30
+TEACHER | E5 | Eng. 5 | SUN 8:30-17:30; TUE 8:30-17:30; THU 8:30-17:30
+TEACHER | E6 | Eng. 6 | MON 8:30-17:30; WED 8:30-17:30; SUN 8:30-17:30
+TEACHER | E7 | Eng. 7 | TUE 8:30-17:30; THU 8:30-17:30; MON 8:30-17:30
+TEACHER | E8 | Eng. 8 | WED 8:30-17:30; SUN 8:30-17:30; TUE 8:30-17:30
+TEACHER | E9 | Eng. 9 | THU 8:30-17:30; MON 8:30-17:30; WED 8:30-17:30
+TEACHER | E10 | Eng. 10 | SUN 8:30-17:30; TUE 8:30-17:30; THU 8:30-17:30
+TEACHER | E11 | Eng. 11 | MON 8:30-17:30; WED 8:30-17:30; SUN 8:30-17:30
+TEACHER | E12 | Eng. 12 | TUE 8:30-17:30; THU 8:30-17:30; MON 8:30-17:30
+
+# Year 4 - AI
+COURSE | C1 | 4 | AI | Intelligent Search Algorithms | D1 | 2 | 2 | E1 | 2
+COURSE | C2 | 4 | AI | Neural Networks | D2 | 2 | 2 | E2 | 2
+COURSE | C3 | 4 | AI | Virtual Reality | D3 | 2 | 2 | E3 | 2
+COURSE | C4 | 4 | AI | Knowledge Based Systems | D4 | 2 | 2 | E4 | 2
+
+# Year 4 - SE
+COURSE | C5 | 4 | SE | Software Engineering 1 | D5 | 2 | 2 | E5 | 2
+COURSE | C6 | 4 | SE | Databases 2 | D6 | 2 | 2 | E6 | 2
+COURSE | C7 | 4 | SE | Compilers | D7 | 2 | 2 | E7 | 2
+COURSE | C8 | 4 | SE | Parallel Programming | D8 | 2 | 2 | E8 | 2
+
+# Year 4 - NET
+COURSE | C9 | 4 | NET | Operating Systems 1 | D9 | 2 | 2 | E9 | 2
+COURSE | C10 | 4 | NET | Network Application Programming | D10 | 2 | 2 | E10 | 2
+COURSE | C11 | 4 | NET | Communication Protocols | D11 | 2 | 2 | E11 | 2
+COURSE | C12 | 4 | NET | Multimedia Systems | D12 | 2 | 2 | E12 | 2
+
+# Year 5 - AI
+COURSE | C13 | 5 | AI | Fuzzy Logic and Genetic Algorithms | D1 | 2 | 2 | E1 | 2
+COURSE | C14 | 5 | AI | Robotics | D2 | 2 | 2 | E2 | 2
+COURSE | C15 | 5 | AI | Knowledge Discovery | D3 | 2 | 2 | E3 | 2
+COURSE | C16 | 5 | AI | Natural Language Processing | D4 | 2 | 2 | E4 | 2
+
+# Year 5 - SE
+COURSE | C17 | 5 | SE | Software Engineering 3 | D5 | 2 | 2 | E5 | 2
+COURSE | C18 | 5 | SE | Information Systems Engineering | D6 | 2 | 2 | E6 | 2
+COURSE | C19 | 5 | SE | Advanced Databases | D7 | 2 | 2 | E7 | 2
+COURSE | C20 | 5 | SE | Project Management | D8 | 2 | 2 | E8 | 2
+
+# Year 5 - NET
+COURSE | C21 | 5 | NET | Network Security | D9 | 2 | 2 | E9 | 2
+COURSE | C22 | 5 | NET | Network Management | D10 | 2 | 2 | E10 | 2
+COURSE | C23 | 5 | NET | Distributed Systems | D11 | 2 | 2 | E11 | 2
+COURSE | C24 | 5 | NET | Real Time Systems | D12 | 2 | 2 | E12 | 2
