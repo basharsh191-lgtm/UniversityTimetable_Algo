@@ -1,19 +1,15 @@
-# Small test data (made up)
-# ROOM    | id | HALL or LAB | name | mandatory availability
-# TEACHER | id | name | mandatory availability
-# COURSE  | id | year | AI/SE/NET | name | lecturer | lecture hours | groups | lab engineer(s) | lab hours
-# PREFER  | teacher id | preferred times (phase 2 only)
+# TEST DATA ONLY - not official university data
+# TEACHER,name,available times (24-hour clock)
+TEACHER,Dr_Basel,SUN 8:30-12:30;TUE 8:30-14:30
+TEACHER,Dr_Khaled,SUN 8:30-13:30;MON 8:30-12:30
+TEACHER,Eng_Omar,SUN 8:30-17:30;MON 9:30-13:30
+TEACHER,Eng_Nour,SUN 10:30-17:30;TUE 8:30-17:30
 
-ROOM | H1 | HALL | Hall 1 | SUN 8:30-17:30; MON 8:30-17:30; TUE 8:30-14:30
-ROOM | L1 | LAB  | Lab 1 | SUN 8:30-17:30; TUE 8:30-17:30; WED 10:30-16:30
+# ROOM,name,HALL or LAB,available times
+ROOM,Hall1,HALL,SUN 8:30-17:30;MON 8:30-17:30;TUE 8:30-17:30
+ROOM,Lab1,LAB,SUN 8:30-17:30;TUE 8:30-17:30;WED 8:30-13:30
 
-TEACHER | D1 | Dr. A | SUN 8:30-12:30; TUE 10:30-14:30
-TEACHER | D2 | Dr. B | SUN 8:30-14:30; MON 8:30-14:30
-TEACHER | E1 | Eng. C | SUN 10:30-17:30; TUE 8:30-17:30
-TEACHER | E2 | Eng. D | MON 9:30-13:30; WED 11:30-16:30
-
-COURSE | C1 | 4 | AI | Course 1 | D1 | 2 | 2 | E1    | 2
-COURSE | C2 | 4 | AI | Course 2 | D2 | 3 | 1 | E1    | 2
-COURSE | C3 | 4 | AI | Course 3 | D2 | 2 | 2 | E1,E2 | 2
-
-PREFER | D1 | SUN 8:30-12:30
+# COURSE,name,year,specialization,theory teacher,theory hours,lab teacher of each group,lab hours
+COURSE,Search,4,AI,Dr_Basel,2,Eng_Omar;Eng_Nour,2
+COURSE,Logic,4,AI,Dr_Khaled,2,Eng_Omar,2
+COURSE,Vision,4,AI,Dr_Basel,2,Eng_Nour,3

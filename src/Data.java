@@ -1,471 +1,228 @@
-
-import java.io.IOException;
-import java.nio.charset.MalformedInputException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
+import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Scanner;
+
+class Teacher {
+    String name;
+    boolean[][] available = new boolean[Data.DAYS][Data.SLOTS];
+}
+
+class Room {
+    String name;
+    boolean isLab;
+    boolean[][] available = new boolean[Data.DAYS][Data.SLOTS];
+}
+
+class Course {
+    String name;
+    int year;
+    String specialization;
+}
+
+class Session {
+    int id;
+    Course course;
+    boolean isLab;
+    int group;
+    Teacher teacher;
+    int duration;
+}
+
+class Placement {
+    Session session;
+    int day;
+    int startSlot;
+    Room room;
+
+    Placement(Session session, int day, int startSlot, Room room) {
+        this.session = session;
+        this.day = day;
+        this.startSlot = startSlot;
+        this.room = room;
+    }
+}
 
 public class Data {
+    static final int DAYS = 5;
+    static final int SLOTS = 9;
+    static final String[] DAY_NAMES = {"SUN", "MON", "TUE", "WED", "THU"};
 
-    public static final int SLOTS_PER_DAY = 9;
+    ArrayList<Teacher> teachers = new ArrayList<Teacher>();
+    ArrayList<Room> rooms = new ArrayList<Room>();
+    ArrayList<Course> courses = new ArrayList<Course>();
+    ArrayList<Session> sessions = new ArrayList<Session>();
 
-    public enum Day {
-        SUN, MON, TUE, WED, THU
-    }
-
-    public enum RoomType {
-        HALL, LAB
-    }
-
-    public enum Specialty {
-        AI, SE, NET
-    }
-
-    public record TimeWindow(Day day, int start, int end) {}
-
-    public record Room(String id, RoomType type, String name,
-                       List<TimeWindow> available) {}
-
-    public record Teacher(String id, String name,
-                          List<TimeWindow> available) {}
-
-    public record Course(String id, int year, Specialty specialty,
-                         String name, String lectureTeacherId,
-                         int lectureHours, List<String> labTeacherIds,
-                         int labHours) {
-
-        public int labGroups() {
-            return labTeacherIds.size();
-        }
-    }
-
-    public static class DataException extends Exception {
-
-        public DataException(String message) {
-            super(message);
-        }
-    }
-
-    private final Map<String, Room> rooms = new LinkedHashMap<>();
-    private final Map<String, Teacher> teachers = new LinkedHashMap<>();
-    private final Map<String, Course> courses = new LinkedHashMap<>();
-
-    private final Map<String, List<TimeWindow>> preferences =
-            new LinkedHashMap<>();
-
-    private Data() {
-    }
-
-    public Map<String, Room> rooms() {
-        return Collections.unmodifiableMap(rooms);
-    }
-
-    public Map<String, Teacher> teachers() {
-        return Collections.unmodifiableMap(teachers);
-    }
-
-    public Map<String, Course> courses() {
-        return Collections.unmodifiableMap(courses);
-    }
-
-    public Map<String, List<TimeWindow>> preferences() {
-        return Collections.unmodifiableMap(preferences);
-    }
-
-    public static Data load(Path file) throws DataException {
-
-        List<String> lines;
-
-        try {
-            lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-
-        } catch (NoSuchFileException e) {
-            throw new DataException("File not found: " + file.toAbsolutePath());
-
-        } catch (MalformedInputException e) {
-            throw new DataException("File is not UTF-8: " + file);
-
-        } catch (IOException e) {
-            throw new DataException(
-                    "Cannot read file: " + file + " (" + e.getMessage() + ")");
-        }
-
-        Data data = new Data();
-
-        Map<String, Integer> courseLines = new LinkedHashMap<>();
-        Map<String, Integer> preferLines = new LinkedHashMap<>();
-
-        for (int i = 0; i < lines.size(); i++) {
-
-            String line = lines.get(i);
-            line = line.replace("\uFEFF", "").strip();
-
-            if (line.isEmpty() || line.startsWith("#")) {
-                continue;
-            }
-
-            int number = i + 1;
-
-            String[] fields = line.split("\\|", -1);
-
-            for (int k = 0; k < fields.length; k++) {
-                fields[k] = fields[k].strip();
-            }
-
-            try {
-
-                String type = fields[0];
-
-                switch (type) {
-
-                    case "ROOM":
-                        data.addRoom(fields);
-                        break;
-
-                    case "TEACHER":
-                        data.addTeacher(fields);
-                        break;
-
-                    case "COURSE":
-                        data.addCourse(fields);
-                        courseLines.put(fields[1], number);
-                        break;
-
-                    case "PREFER":
-
-                        requireFields(fields, 3);
-
-                        if (!data.preferences.containsKey(fields[1])) {
-                            data.preferences.put(
-                                    fields[1], new ArrayList<TimeWindow>());
-                        }
-
-                        data.preferences.get(fields[1]).addAll(
-                                parseWindows(fields[2]));
-
-                        preferLines.put(fields[1], number);
-                        break;
-
-                    default:
-                        throw new DataException(
-                                "Unknown line type: " + type);
+    boolean load(String fileName) {
+        teachers.clear();
+        rooms.clear();
+        courses.clear();
+        sessions.clear();
+        int lineNumber = 0;
+        try (Scanner file = new Scanner(new File(fileName), "UTF-8")) {
+            while (file.hasNextLine()) {
+                String line = file.nextLine().trim();
+                lineNumber++;
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
                 }
-
-            } catch (DataException e) {
-
-                throw new DataException(
-                        "Error at line " + number + ": " + e.getMessage());
+                readLine(line);
             }
+        } catch (Exception error) {
+            System.out.println("Error in " + fileName + ", line " + lineNumber + ": " + error.getMessage());
+            return false;
         }
-
-        data.checkReferences(courseLines, preferLines);
-
-        return data;
+        if (sessions.isEmpty() || !hasRoom(false) || !hasRoom(true)) {
+            System.out.println("Error in " + fileName + ": need at least one COURSE, one HALL and one LAB");
+            return false;
+        }
+        return true;
     }
 
-    private void addRoom(String[] fields) throws DataException {
-
-        requireFields(fields, 5);
-
-        requireNew(rooms, fields[1], "room");
-
-        RoomType type = parseEnum(
-                RoomType.class, fields[2], "room type");
-
-        List<TimeWindow> available = parseWindows(fields[4]);
-
-        Room room = new Room(
-                fields[1], type, fields[3], available);
-
-        rooms.put(fields[1], room);
+    private void readLine(String line) throws Exception {
+        String[] parts = line.split(",", -1);
+        for (int i = 0; i < parts.length; i++) {
+            parts[i] = parts[i].trim();
+            check(!parts[i].isEmpty(), "empty field");
+        }
+        if (parts[0].equals("TEACHER")) {
+            readTeacher(parts);
+        } else if (parts[0].equals("ROOM")) {
+            readRoom(parts);
+        } else if (parts[0].equals("COURSE")) {
+            readCourse(parts);
+        } else {
+            check(false, "unknown line type: " + parts[0]);
+        }
     }
 
-    private void addTeacher(String[] fields) throws DataException {
-
-        requireFields(fields, 4);
-
-        requireNew(teachers, fields[1], "teacher");
-
-        List<TimeWindow> available = parseWindows(fields[3]);
-
-        Teacher teacher = new Teacher(
-                fields[1], fields[2], available);
-
-        teachers.put(fields[1], teacher);
+    private void readTeacher(String[] parts) throws Exception {
+        check(parts.length == 3, "TEACHER needs: TEACHER,name,times");
+        check(findTeacher(parts[1]) == null, "teacher written twice: " + parts[1]);
+        Teacher teacher = new Teacher();
+        teacher.name = parts[1];
+        readTimes(parts[2], teacher.available);
+        teachers.add(teacher);
     }
 
-    private void addCourse(String[] fields) throws DataException {
-
-        requireFields(fields, 10);
-
-        requireNew(courses, fields[1], "course");
-
-        int year = parseInt(fields[2], "Year");
-
-        if (year != 4 && year != 5) {
-            throw new DataException("Year must be 4 or 5");
+    private void readRoom(String[] parts) throws Exception {
+        check(parts.length == 4, "ROOM needs: ROOM,name,HALL or LAB,times");
+        check(parts[2].equals("HALL") || parts[2].equals("LAB"), "room type must be HALL or LAB");
+        for (Room other : rooms) {
+            check(!other.name.equals(parts[1]), "room written twice: " + parts[1]);
         }
-
-        Specialty specialty = parseEnum(
-                Specialty.class, fields[3], "specialty");
-
-        int lectureHours = parseDuration(
-                fields[6], "Lecture duration");
-
-        int groups = parseInt(
-                fields[7], "Number of groups");
-
-        if (groups < 1) {
-            throw new DataException(
-                    "Number of groups must be at least 1");
-        }
-
-        List<String> labTeachers = new ArrayList<>();
-
-        String[] teacherIds = fields[8].split(",");
-
-        for (String id : teacherIds) {
-            labTeachers.add(id.strip());
-        }
-
-        if (labTeachers.size() == 1) {
-
-            String teacherId = labTeachers.get(0);
-
-            labTeachers = new ArrayList<>(
-                    Collections.nCopies(groups, teacherId));
-
-        } else if (labTeachers.size() != groups) {
-
-            throw new DataException(
-                    "Lab engineers must be 1 or one per group");
-        }
-
-        int labHours = parseDuration(
-                fields[9], "Lab duration");
-
-        Course course = new Course(
-                fields[1],
-                year,
-                specialty,
-                fields[4],
-                fields[5],
-                lectureHours,
-                List.copyOf(labTeachers),
-                labHours
-        );
-
-        courses.put(fields[1], course);
+        Room room = new Room();
+        room.name = parts[1];
+        room.isLab = parts[2].equals("LAB");
+        readTimes(parts[3], room.available);
+        rooms.add(room);
     }
 
-    private void checkReferences(
-            Map<String, Integer> courseLines,
-            Map<String, Integer> preferLines) throws DataException {
-
-        if (courses.isEmpty()) {
-            throw new DataException("The file has no courses");
+    private void readCourse(String[] parts) throws Exception {
+        check(parts.length == 8, "COURSE needs 8 fields");
+        Course course = new Course();
+        course.name = parts[1];
+        course.year = readNumber(parts[2]);
+        course.specialization = parts[3];
+        check(course.year == 4 || course.year == 5, "year must be 4 or 5");
+        check(parts[3].equals("AI") || parts[3].equals("SE") || parts[3].equals("NET"),
+                "specialization must be AI, SE or NET");
+        for (Course other : courses) {
+            check(!(other.name.equals(course.name) && other.year == course.year
+                    && other.specialization.equals(course.specialization)),
+                    "course written twice: " + course.name);
         }
+        courses.add(course);
 
-        boolean hasHall = false;
-        boolean hasLab = false;
+        addSession(course, false, 0, parts[4], readNumber(parts[5]));
 
-        for (Room room : rooms.values()) {
-
-            if (room.type() == RoomType.HALL) {
-                hasHall = true;
-            }
-
-            if (room.type() == RoomType.LAB) {
-                hasLab = true;
-            }
+        String[] labTeachers = parts[6].split(";");
+        int labHours = readNumber(parts[7]);
+        for (int i = 0; i < labTeachers.length; i++) {
+            addSession(course, true, i + 1, labTeachers[i].trim(), labHours);
         }
+    }
 
-        if (!hasHall) {
-            throw new DataException("The file has no HALL");
-        }
+    private void addSession(Course course, boolean isLab, int group, String teacherName, int duration)
+            throws Exception {
+        Session session = new Session();
+        session.id = sessions.size();
+        session.course = course;
+        session.isLab = isLab;
+        session.group = group;
+        session.teacher = findTeacher(teacherName);
+        session.duration = duration;
+        check(session.teacher != null, "unknown teacher (write TEACHER lines first): " + teacherName);
+        check(duration == 2 || duration == 3, "session hours must be 2 or 3");
+        sessions.add(session);
+    }
 
-        if (!hasLab) {
-            throw new DataException("The file has no LAB");
-        }
-
-        for (Course course : courses.values()) {
-
-            List<String> ids = new ArrayList<>(
-                    course.labTeacherIds());
-
-            ids.add(course.lectureTeacherId());
-
-            for (String id : ids) {
-
-                if (!teachers.containsKey(id)) {
-
-                    throw new DataException(
-                            "Error at line " + courseLines.get(course.id())
-                                    + ": unknown teacher: " + id);
-                }
-            }
-        }
-
-        for (String id : preferences.keySet()) {
-
-            if (!teachers.containsKey(id)) {
-
-                throw new DataException(
-                        "Error at line " + preferLines.get(id)
-                                + ": preference for unknown teacher: " + id);
+    private void readTimes(String text, boolean[][] available) throws Exception {
+        for (String period : text.split(";")) {
+            String[] dayAndHours = period.trim().split(" ");
+            check(dayAndHours.length == 2, "write times like: SUN 8:30-12:30");
+            int day = findDay(dayAndHours[0]);
+            String[] hours = dayAndHours[1].split("-");
+            check(hours.length == 2, "write times like: SUN 8:30-12:30");
+            int start = timeToSlot(hours[0]);
+            int end = timeToSlot(hours[1]);
+            check(start < end, "end time must be after start time: " + period);
+            for (int slot = start; slot < end; slot++) {
+                available[day][slot] = true;
             }
         }
     }
 
-    private static void requireFields(
-            String[] fields, int count) throws DataException {
-
-        if (fields.length != count) {
-
-            throw new DataException(
-                    fields[0] + " needs " + count
-                            + " fields, found " + fields.length);
-        }
-
-        for (String value : fields) {
-
-            if (value.isEmpty()) {
-                throw new DataException(
-                        "Empty field (missing information)");
+    private int findDay(String dayName) throws Exception {
+        for (int day = 0; day < DAYS; day++) {
+            if (DAY_NAMES[day].equals(dayName)) {
+                return day;
             }
         }
+        throw new Exception("unknown day: " + dayName);
     }
 
-    private static void requireNew(
-            Map<String, ?> map, String id, String what)
-            throws DataException {
-
-        if (map.containsKey(id)) {
-            throw new DataException(
-                    "Duplicate " + what + " id: " + id);
-        }
-    }
-
-    private static int parseInt(
-            String text, String what) throws DataException {
-
-        try {
-            return Integer.parseInt(text);
-
-        } catch (NumberFormatException e) {
-
-            throw new DataException(
-                    what + " is not a number: " + text);
-        }
-    }
-
-    private static int parseDuration(
-            String text, String what) throws DataException {
-
-        int hours = parseInt(text, what);
-
-        if (hours != 2 && hours != 3) {
-            throw new DataException(
-                    what + " must be 2 or 3 hours");
-        }
-
-        return hours;
-    }
-
-    private static <E extends Enum<E>> E parseEnum(
-            Class<E> type, String text, String what)
-            throws DataException {
-
-        E[] values = type.getEnumConstants();
-
-        for (E value : values) {
-
-            if (value.name().equals(text)) {
-                return value;
-            }
-        }
-
-        throw new DataException(
-                what + " is unknown: " + text);
-    }
-
-    private static List<TimeWindow> parseWindows(
-            String text) throws DataException {
-
-        List<TimeWindow> windows = new ArrayList<>();
-
-        String[] parts = text.split(";");
-
-        for (String part : parts) {
-
-            part = part.strip();
-
-            if (part.isEmpty()) {
-                continue;
-            }
-
-            String[] dayAndRange = part.split("\\s+");
-
-            if (dayAndRange.length != 2) {
-                throw new DataException(
-                        "Badly written time: " + part);
-            }
-
-            Day day = parseEnum(
-                    Day.class, dayAndRange[0], "Day");
-
-            String[] range = dayAndRange[1].split("-");
-
-            if (range.length != 2) {
-                throw new DataException(
-                        "Badly written time: " + part);
-            }
-
-            int start = parseSlot(range[0]);
-            int end = parseSlot(range[1]);
-
-            if (start >= end) {
-                throw new DataException(
-                        "Start must be before end: " + part);
-            }
-
-            windows.add(new TimeWindow(day, start, end));
-        }
-
-        if (windows.isEmpty()) {
-            throw new DataException("No availability time");
-        }
-
-        return List.copyOf(windows);
-    }
-
-    private static int parseSlot(String time)
-            throws DataException {
-
-        if (time.matches("\\d{1,2}:30")) {
-
-            int hour = Integer.parseInt(
-                    time.substring(0, time.indexOf(':')));
-
-            int slot = hour - 8;
-
-            if (slot >= 0 && slot <= SLOTS_PER_DAY) {
+    private int timeToSlot(String time) throws Exception {
+        for (int slot = 0; slot <= SLOTS; slot++) {
+            if (time.equals(slotToTime(slot))) {
                 return slot;
             }
         }
-
-        throw new DataException(
-                "Time not allowed: " + time
-                        + " (8:30 to 17:30, 24-hour clock)");
+        throw new Exception("bad time (use 8:30 up to 17:30): " + time);
     }
 
-    public static String timeOf(int slot) {
+    static String slotToTime(int slot) {
         return (8 + slot) + ":30";
+    }
+
+    Teacher findTeacher(String name) {
+        for (Teacher teacher : teachers) {
+            if (teacher.name.equals(name)) {
+                return teacher;
+            }
+        }
+        return null;
+    }
+
+    private boolean hasRoom(boolean isLab) {
+        for (Room room : rooms) {
+            if (room.isLab == isLab) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int readNumber(String text) throws Exception {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException error) {
+            throw new Exception("not a number: " + text);
+        }
+    }
+
+    private void check(boolean condition, String message) throws Exception {
+        if (!condition) {
+            throw new Exception(message);
+        }
     }
 }
