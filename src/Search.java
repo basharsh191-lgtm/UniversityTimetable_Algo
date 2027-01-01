@@ -60,28 +60,4 @@ public class Search {
         removed++;
         return false;
     }
-
-    public static void main(String[] args) {
-        String fileName = "small.txt";
-        if (args.length > 0) {
-            fileName = args[0];
-        }
-        Data data = new Data();
-        if (!data.load(fileName)) {
-            return;
-        }
-        Search search = new Search(data);
-        long startTime = System.nanoTime();
-        State result = search.solve();
-        long millis = (System.nanoTime() - startTime) / 1000000;
-
-        if (result == null) {
-            Display.printSchedule(null);
-        } else {
-            Display.printSchedule(result.getSchedule());
-        }
-        System.out.println();
-        System.out.println("Tried: " + search.tried + ", added: " + search.added
-                + ", removed: " + search.removed + ", time: " + millis + " ms");
-    }
 }
