@@ -56,7 +56,7 @@ public class Display {
     // Demo only: a hand-made schedule for small.txt, so we can test printing before Search exists
     public static void main(String[] args) {
         Data data = new Data();
-        if (!data.load("small.txt")) {
+        if (!data.load("data/small.txt")) {
             return;
         }
         int[][] fake = {
